@@ -111,3 +111,33 @@ flowchart TD
   - **Missing resource tags**: Adding `tags` (e.g., `environment`, `owner`) improves cost tracking and governance.
 - **What Improves in the Next Step**:
   - Extract hardcoded values (`name`, `location`, and `subscription_id` if needed) into `variables.tf` and `.tfvars` files so the configuration becomes reusable across environments.
+
+---
+
+## 7. Points to Remember
+
+- **`features {}` is mandatory**: The `provider "azurerm"` block will fail validation without `features {}`, even if it is left empty.
+- **`subscription_id` placement**: It belongs directly inside `provider "azurerm" { ... }` (either above or below `features {}`), **not** inside `features {}`.
+- **`.terraform/` vs `.terraform.lock.hcl`**: Never commit `.terraform/` (large binaries) or `terraform.tfstate` (sensitive state), **always** commit `.terraform.lock.hcl` to lock provider versions.
+- **Pessimistic version constraint (`~> 4.0`)**: Allows minor/patch updates (`4.x`) while blocking breaking major upgrades (`5.0`).
+- **Location normalization**: `"East US"` in HCL is normalized to `"eastus"` by Azure in `terraform.tfstate`.
+
+---
+
+## 8. Interview Questions & Answers
+
+1. **Q: Why is the `features {}` block required in the `azurerm` provider?**
+   - **A:** It configures provider-level behaviors (such as Key Vault purge protection or Resource Group deletion behavior when non-empty). Even when using all default behaviors, `azurerm` requires `features {}` to be explicitly declared.
+
+2. **Q: What happens during `terraform init`, `terraform plan`, and `terraform apply`?**
+   - **A:** `init` initializes the backend and downloads provider plugins into `.terraform/` while creating `.terraform.lock.hcl`. `plan` compares the `.tf` configuration against `terraform.tfstate` and the live Azure API to preview changes without modifying infrastructure. `apply` executes the plan and updates `terraform.tfstate`.
+
+3. **Q: Why should `terraform.tfstate` NOT be pushed to a public GitHub repository?**
+   - **A:** State files store resource IDs, metadata, and sometimes sensitive attributes (keys, connection strings, passwords) in plaintext. For team or production workflows, use a remote backend (like Azure Storage) with encryption and state locking.
+
+4. **Q: What is the difference between `.terraform.lock.hcl` and `.terraform/`?**
+   - **A:** `.terraform/` is a local cache containing downloaded provider binaries and should be gitignored. `.terraform.lock.hcl` records exact provider versions and checksums and should be committed so every developer and CI/CD pipeline installs the exact same provider version.
+
+5. **Q: Why is hardcoding values in `main.tf` discouraged in real-world projects?**
+   - **A:** Hardcoded names, regions, and subscription IDs prevent reusing the same code across `dev`, `staging`, and `prod` environments and increase the risk of exposing account-specific IDs in source control.
+

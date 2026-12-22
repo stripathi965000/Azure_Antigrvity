@@ -25,6 +25,7 @@ flowchart LR
 | Step | Directory | Description | Documentation |
 | :--- | :--- | :--- | :--- |
 | **01** | [`1_hardcoded_rg_code/`](./1_hardcoded_rg_code) | Baseline `azurerm` provider setup and hardcoded Azure Resource Group (`rg-antigravity-dev` in `East US`) | [NOTES.md](./1_hardcoded_rg_code/NOTES.md) |
+| **02** | [`2_variables_and_outputs/`](./2_variables_and_outputs) | Parameterized Resource Group using `variables.tf` and `outputs.tf` (`rg-antigravity-step2-dev` in `East US`) | [NOTES.md](./2_variables_and_outputs/NOTES.md) |
 
 ---
 
